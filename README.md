@@ -83,3 +83,4 @@ Android 等没有该字体的设备会自动回退到楷体或系统手写体。
 - 页面上不显示任何人名或时间；左侧代码文本里也刻意避开了这类内容。
 - 需要支持 import map 的浏览器：Chrome / Edge 89+、Firefox 108+、Safari 16.4+，并开启 WebGL2。
 - 鼠标移动时主界面有轻微视差。
+GitHub Pages deployment trigger
