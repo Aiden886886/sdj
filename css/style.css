@@ -1,0 +1,232 @@
+@font-face {
+  font-family: "XingkaiWeb";
+  src: url("../fonts/xingkai.ttf") format("truetype");
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #000;
+  /* 华文行楷：Windows(Office) 自带 STXingkai；macOS / iOS 自带 Xingkai SC；其余设备依次回退到楷体 */
+  --font-xingkai:"XingkaiWeb", "STXingkai", "华文行楷", "Xingkai SC", "XingKai SC", "Xingkai TC",
+    "KaiTi", "STKaiti", "Kaiti SC", "楷体", "BiauKai", cursive;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+body {
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+/* ---------------- 主场景 ---------------- */
+#scene {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  touch-action: none;
+}
+
+/* 四周压暗，把视线收向画面中央 */
+.vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 60% 50%, transparent 55%, rgba(1, 4, 16, 0.5) 100%);
+}
+
+/* ---------------- 开场页 ---------------- */
+.intro {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: #000;
+  display: grid;
+  place-items: center;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.intro.tearing { background: transparent; pointer-events: none; }
+.intro.gone { display: none; }
+
+#intro-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+/* 中间的圆角大按钮：淡蓝 → 淡粉渐变，白色行楷 */
+.start-btn {
+  position: relative;
+  z-index: 1;
+  width: min(82vw, 480px);
+  height: clamp(96px, 17vmin, 160px);
+  padding: 0 24px;
+  border: 0;
+  border-radius: clamp(26px, 6.2vmin, 48px);       /* 四边形 + 圆角 */
+  background: linear-gradient(120deg, #9fd5ff 0%, #c4d3ff 48%, #ffc3e2 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.45),
+    inset 0 -10px 24px rgba(255, 170, 220, 0.25),
+    0 12px 44px rgba(140, 190, 255, 0.35),
+    0 0 90px rgba(255, 170, 225, 0.22);
+  color: #fff;
+  font-family: var(--font-xingkai);
+  font-size: clamp(38px, 10.5vmin, 80px);
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  cursor: pointer;
+  overflow: hidden;
+  animation: btn-float 5s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(.2, .8, .2, 1), box-shadow 0.35s, opacity 0.26s ease, filter 0.26s ease;
+  -webkit-appearance: none;
+  appearance: none;
+  touch-action: manipulation;
+}
+.start-btn__text {
+  position: relative;
+  display: inline-block;
+  /* 白字压在浅色底上，加一圈淡紫蓝的柔影保证清晰 */
+  text-shadow:
+    0 1px 0 rgba(120, 140, 225, 0.55),
+    0 3px 14px rgba(110, 130, 220, 0.55),
+    0 0 26px rgba(255, 255, 255, 0.5);
+}
+/* 缓缓扫过的高光 */
+.start-btn::before {
+  content: "";
+  position: absolute;
+  inset: -20% auto -20% -60%;
+  width: 40%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-18deg);
+  animation: btn-sheen 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .start-btn:hover {
+    transform: scale(1.045);
+    box-shadow:
+      inset 0 0 0 1px rgba(255, 255, 255, 0.6),
+      inset 0 -10px 24px rgba(255, 170, 220, 0.3),
+      0 14px 56px rgba(140, 190, 255, 0.5),
+      0 0 120px rgba(255, 170, 225, 0.35);
+  }
+}
+.start-btn:active { transform: scale(0.97); }
+.start-btn:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.85); outline-offset: 6px; }
+
+/* 点击后按钮消失 */
+.start-btn.leaving {
+  animation: none;
+  opacity: 0;
+  transform: scale(0.82);
+  filter: blur(8px);
+  pointer-events: none;
+}
+
+@keyframes btn-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes btn-sheen {
+  0%, 55% { left: -60%; }
+  100% { left: 130%; }
+}
+
+/* 场景还没加载完时的小圆环 */
+.intro-loader {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 46px;
+  height: 46px;
+  margin: -23px 0 0 -23px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.18);
+  border-top-color: rgba(255, 255, 255, 0.85);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.3s;
+}
+.intro-loader.on { opacity: 1; animation: spin 0.9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ---------------- 音乐开关 ---------------- */
+.sound-btn {
+  position: fixed;
+  z-index: 10;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 50%;
+  background: rgba(10, 20, 60, 0.38);
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.8);
+  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(.2, .8, .2, 1), background 0.2s;
+  touch-action: manipulation;
+}
+.sound-btn[hidden] { display: none; }
+.sound-btn.show { opacity: 0.85; transform: none; }
+.sound-btn.show:hover { opacity: 1; background: rgba(40, 70, 140, 0.5); }
+.sound-btn .mute { display: none; }
+.sound-btn.off .wave { display: none; }
+.sound-btn.off .mute { display: inline; }
+.sound-btn:focus-visible { outline: 2px solid rgba(255, 255, 255, 0.85); outline-offset: 3px; }
+
+/* ---------------- 提示 ---------------- */
+#notice {
+  position: fixed;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  max-width: min(560px, 88vw);
+  padding: 18px 22px;
+  border-radius: 10px;
+  background: rgba(10, 20, 60, 0.94);
+  border: 1px solid rgba(140, 180, 255, 0.35);
+  color: #dbe7ff;
+  font: 15px/1.7 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+  z-index: 30;
+  user-select: text;
+}
+#notice[hidden] { display: none; }
+
+.plain-note {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  color: #dbe7ff;
+  font: 16px system-ui, sans-serif;
+  z-index: 40;
+}
+
+/* 手机横屏（高度很矮）时按钮不要占满 */
+@media (max-height: 460px) {
+  .start-btn { height: clamp(72px, 24vh, 110px); width: min(60vw, 420px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-btn, .start-btn::before { animation: none; }
+}

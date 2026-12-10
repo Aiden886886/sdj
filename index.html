@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Christmas</title>
+  <meta name="description" content="3D 圣诞树：左侧滚动的源代码，右侧缓缓旋转的圣诞树与漫天飘雪。">
+  <meta name="theme-color" content="#000000">
+  <link rel="stylesheet" href="css/style.css">
+
+  <!-- 用 import map 把 "three" 指向本地文件：不依赖外部 CDN，部署到 GitHub Pages 即用 -->
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/three.module.js",
+        "three/addons/": "./vendor/three/addons/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <!-- 主场景（3D 圣诞树） -->
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- 开场页：彗星背景 + 大按钮；点击后被"撕开" -->
+  <div id="intro" class="intro">
+    <canvas id="intro-canvas" aria-hidden="true"></canvas>
+    <button id="start-btn" class="start-btn" type="button" aria-label="Christmas">
+      <span class="start-btn__text">Christmas</span>
+    </button>
+    <div id="intro-loader" class="intro-loader" aria-hidden="true"></div>
+  </div>
+
+  <!-- 音乐开关（进入主界面后出现） -->
+  <button id="sound-btn" class="sound-btn" type="button" hidden aria-label="音乐开关" aria-pressed="false">
+    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5H4z" fill="currentColor" stroke="none"/>
+      <path class="wave" d="M15.5 9a4.2 4.2 0 0 1 0 6"/>
+      <path class="wave" d="M18 6.6a7.6 7.6 0 0 1 0 10.8"/>
+      <path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/>
+    </svg>
+  </button>
+
+  <audio id="bgm" src="audio/christmas.mp3" preload="auto" loop></audio>
+
+  <div id="notice" role="alert" hidden></div>
+  <noscript><p class="plain-note">需要开启 JavaScript 才能看到圣诞树。</p></noscript>
+
+  <script>
+    // 直接双击打开 index.html（file:// 协议）时，浏览器会拦截 ES 模块，给出友好提示
+    if (location.protocol === 'file:') {
+      var n = document.getElementById('notice');
+      n.textContent = '请通过本地服务器打开本页：在本文件夹里运行  python -m http.server 8000  ，然后访问 http://localhost:8000 （或用 VS Code 的 Live Server）。部署到 GitHub Pages 后可直接访问。';
+      n.hidden = false;
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
